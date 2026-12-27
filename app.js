@@ -4,6 +4,11 @@ import {
 } from './game.js';
 
 const STORAGE_KEY = 'flip7-tracker';
+// Taglines for certain names (lowercase), shown when the player has no win streak.
+const TAGLINES = [
+  { names: ['vince', 'chenz', 'chenzo'], emoji: '🐐', text: 'Devilishly handsome' },
+  { names: ['ron', 'rondo', 'ronson'], emoji: '🍟', text: 'Such a peeb' },
+];
 const root = document.getElementById('app');
 
 let state = load();
@@ -53,9 +58,12 @@ function button(label, className, onclick, props = {}) {
 }
 
 function playerName(player) {
+  const tagline = player.streak > 0
+    ? { emoji: '👑', text: `Win streak: ${player.streak}` }
+    : TAGLINES.find(({ names }) => names.includes(player.name.toLowerCase()));
   return h('div', { class: 'who' },
-    h('div', { class: 'name' }, player.name, player.streak > 0 && ' 👑'),
-    player.streak > 0 && h('div', { class: 'streak' }, `Win streak: ${player.streak}`)
+    h('div', { class: 'name' }, player.name, tagline && ` ${tagline.emoji}`),
+    tagline && h('div', { class: 'streak' }, tagline.text)
   );
 }
 
@@ -220,7 +228,7 @@ function gameScreen() {
       h('span', {}, 'Player'), h('span', {}, 'Total'), h('span', {}, 'This round')),
     h('ul', { class: 'list' }, state.players.map(gameRow)),
     h('footer', {},
-      button('Next round', 'primary', () => update(finishRound(state))),
+      button('Next round', 'primary', () => update(finishRound(state)), ui.cheating ? { disabled: '' } : {}),
       h('div', { class: 'links' },
         button(ui.cheating ? 'Done cheating' : 'Cheats', 'link', onCheats),
         button('Quit game', 'link', onQuit)
@@ -232,7 +240,8 @@ function gameScreen() {
 // --- Winner ----------------------------------------------------------------
 
 function winnerScreen() {
-  const [winner, ...others] = standings(state);
+  const players = standings(state);
+  const winner = players[0];
   return [
     h('header', { class: 'winner' },
       h('div', { class: 'crown', 'aria-hidden': 'true' }, '👑'),
@@ -240,10 +249,10 @@ function winnerScreen() {
       h('p', {}, `${winner.score} points`),
       h('p', { class: 'streak' }, `Win streak: ${winner.streak}`)
     ),
-    h('ul', { class: 'list standings' }, others.map((p) =>
-      h('li', { class: 'row' },
+    h('ul', { class: 'list standings' }, players.map((p) =>
+      h('li', { class: p === winner ? 'row first' : 'row' },
         h('div', { class: 'position' }, String(p.position)),
-        h('div', { class: 'who name' }, p.name),
+        playerName(p),
         h('div', { class: 'total' }, String(p.score))
       )
     )),

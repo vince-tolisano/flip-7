@@ -60,6 +60,7 @@ header p { margin-top: 6px; }
 .total { width: 72px; text-align: right; font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .position { width: 24px; color: var(--muted); font-weight: 700; }
 .standings .row { padding-right: 16px; }
+.first { box-shadow: 0 0 0 4px var(--gold); }
 
 .columns { display: flex; gap: 8px; margin-bottom: -8px; padding: 0 8px 0 14px; font-size: 0.8125rem; }
 .columns span:first-child { flex: 1; }
