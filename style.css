@@ -87,7 +87,7 @@ header p { margin-top: 6px; }
 /* Buttons */
 button { border: 0; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
 button:active { filter: brightness(0.92); }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:disabled, .text:disabled { opacity: 0.45; cursor: not-allowed; }
 .small { min-height: 46px; padding: 0 14px; background: #d3e6e2; color: #0b4246; }
 .small.danger { background: #ffe1dc; color: var(--red); }
 .primary, .secondary { min-height: 56px; font-size: 1.125rem; }

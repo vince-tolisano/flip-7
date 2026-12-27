@@ -214,6 +214,7 @@ function gameRow(player) {
       autocomplete: 'off', placeholder: '0', value: player.entry,
       'aria-label': `Round ${state.round} score for ${player.name}`,
       oninput: (e) => onScoreInput(e, player), onkeydown: onScoreKey,
+      ...(ui.cheating ? { disabled: '' } : {}),
     })
   );
 }
