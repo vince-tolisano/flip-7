@@ -1,14 +1,14 @@
 import {
   MIN_PLAYERS, MAX_PLAYERS, newState, nameError, addPlayer, removePlayer, renamePlayer,
-  startGame, setEntry, finishRound, editPlayers, standings,
+  startGame, setEntry, setScore, finishRound, editPlayers, standings,
 } from './game.js';
 
 const STORAGE_KEY = 'flip7-tracker';
 const root = document.getElementById('app');
 
 let state = load();
-// Setup screen state that doesn't need to survive a refresh.
-let ui = { newName: '', editingId: null, editName: '', error: '' };
+// Screen state that doesn't need to survive a refresh.
+let ui = { newName: '', editingId: null, editName: '', error: '', cheating: false };
 
 function load() {
   try {
@@ -30,6 +30,7 @@ function save() {
 
 function update(next) {
   const newView = next.screen !== state.screen || next.round !== state.round;
+  if (next.screen !== 'game') ui.cheating = false;
   state = next;
   save();
   render();
@@ -107,8 +108,8 @@ function onRemove(player) {
 function onStart() {
   // A name still sitting in the "add" box counts as added.
   const valid = commitEdit() && (!ui.newName.trim() || commitNewName());
-  if (valid) ui.error = state.players.length < MIN_PLAYERS ? `Add at least ${MIN_PLAYERS} players.` : '';
-  update(ui.error ? state : startGame(state));
+  if (valid) ui.error = '';
+  update(valid ? startGame(state) : state);
 }
 
 function setupRow(player) {
@@ -150,7 +151,7 @@ function setupScreen() {
           h('button', { type: 'submit', class: 'small' }, 'Add')
         ),
     ui.error && h('p', { class: 'error', role: 'alert' }, ui.error),
-    h('footer', {}, button('Start game', 'primary', onStart)),
+    h('footer', {}, button('Start game', 'primary', onStart, state.players.length < MIN_PLAYERS ? { disabled: '' } : {})),
   ];
 }
 
@@ -164,10 +165,22 @@ function onScoreInput(event, player) {
   save();
 }
 
+function onTotalInput(event, player) {
+  const digits = event.target.value.replace(/\D/g, '').slice(0, 3);
+  if (event.target.value !== digits) event.target.value = digits;
+  state = setScore(state, player.id, digits);
+  save();
+}
+
+function onCheats() {
+  ui.cheating = !ui.cheating;
+  render();
+}
+
 function onScoreKey(event) {
   if (event.key !== 'Enter') return;
   event.preventDefault();
-  const inputs = [...document.querySelectorAll('.score-input')];
+  const inputs = [...document.getElementsByClassName(event.target.className)];
   const next = inputs[inputs.indexOf(event.target) + 1];
   if (next) next.focus();
   else event.target.blur();
@@ -180,7 +193,14 @@ function onQuit() {
 function gameRow(player) {
   return h('li', { class: 'row' },
     playerName(player),
-    h('div', { class: 'total' }, String(player.score)),
+    ui.cheating
+      ? h('input', {
+          class: 'text total-input', type: 'text', inputmode: 'numeric', pattern: '[0-9]*',
+          autocomplete: 'off', placeholder: '0', value: player.score,
+          'aria-label': `Total score for ${player.name}`,
+          oninput: (e) => onTotalInput(e, player), onkeydown: onScoreKey,
+        })
+      : h('div', { class: 'total' }, String(player.score)),
     h('input', {
       class: 'text score-input', type: 'text', inputmode: 'numeric', pattern: '[0-9]*',
       autocomplete: 'off', placeholder: '0', value: player.entry,
@@ -201,7 +221,10 @@ function gameScreen() {
     h('ul', { class: 'list' }, state.players.map(gameRow)),
     h('footer', {},
       button('Next round', 'primary', () => update(finishRound(state))),
-      button('Quit game', 'link', onQuit)
+      h('div', { class: 'links' },
+        button(ui.cheating ? 'Done cheating' : 'Cheats', 'link', onCheats),
+        button('Quit game', 'link', onQuit)
+      )
     ),
   ];
 }

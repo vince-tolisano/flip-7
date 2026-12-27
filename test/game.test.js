@@ -22,6 +22,18 @@ test('score entry keeps digits only', () => {
   assert.equal(s.players[0].entry, '125');
 });
 
+test('changing a total only ends the game at the end of a round', () => {
+  let s = play(g.startGame(setup('Ann', 'Bo')), 50, 40);
+  s = g.setScore(s, 2, '200');
+  assert.deepEqual(scores(s), [50, 200]);
+  assert.equal(s.screen, 'game');
+  assert.deepEqual(scores(g.setScore(s, 2, '')), [50, 0]);
+  assert.deepEqual(scores(g.setScore(s, 2, '1x23')), [50, 123]);
+  s = play(s, 10, '');
+  assert.equal(s.screen, 'winner');
+  assert.equal(g.standings(s)[0].name, 'Bo');
+});
+
 test('highest score wins once someone reaches 200', () => {
   let s = play(g.startGame(setup('Ann', 'Bo', 'Cy')), 190, 180, 100);
   s = play(s, 10, 35, 0);

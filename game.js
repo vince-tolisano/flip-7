@@ -51,6 +51,12 @@ export function setEntry(state, id, text) {
   return { ...state, players: state.players.map((p) => (p.id === id ? { ...p, entry } : p)) };
 }
 
+// Overwrites a player's total. The game still only ends when a round is finished.
+export function setScore(state, id, text) {
+  const score = Number(text.replace(/\D/g, '').slice(0, 3));
+  return { ...state, players: state.players.map((p) => (p.id === id ? { ...p, score } : p)) };
+}
+
 // Adds the entered scores (blank counts as zero), then either ends the game or
 // moves to the next round. A tie for first at 200+ is settled by another round.
 export function finishRound(state) {

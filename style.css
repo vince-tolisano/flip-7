@@ -57,13 +57,13 @@ header p { margin-top: 6px; }
 .name { font-weight: 700; overflow-wrap: anywhere; }
 .streak { font-size: 0.8125rem; }
 .row .streak { color: var(--muted); }
-.total { width: 60px; text-align: right; font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.total { width: 72px; text-align: right; font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .position { width: 24px; color: var(--muted); font-weight: 700; }
 .standings .row { padding-right: 16px; }
 
 .columns { display: flex; gap: 8px; margin-bottom: -8px; padding: 0 8px 0 14px; font-size: 0.8125rem; }
 .columns span:first-child { flex: 1; }
-.columns span:nth-child(2) { width: 60px; text-align: right; }
+.columns span:nth-child(2) { width: 72px; text-align: right; }
 .columns span:last-child { width: 84px; text-align: center; }
 
 /* Inputs */
@@ -78,6 +78,7 @@ header p { margin-top: 6px; }
   font: inherit;
 }
 .score-input { width: 84px; text-align: center; font-size: 1.25rem; font-weight: 700; }
+.total-input { width: 72px; padding: 0 8px; border-color: var(--gold); text-align: right; font-size: 1.25rem; font-weight: 700; }
 .inline-form { display: flex; gap: 8px; min-width: 0; }
 .inline-form .text { flex: 1; }
 .row .inline-form { flex: 1; }
@@ -85,12 +86,14 @@ header p { margin-top: 6px; }
 /* Buttons */
 button { border: 0; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
 button:active { filter: brightness(0.92); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
 .small { min-height: 46px; padding: 0 14px; background: #d3e6e2; color: #0b4246; }
 .small.danger { background: #ffe1dc; color: var(--red); }
 .primary, .secondary { min-height: 56px; font-size: 1.125rem; }
 .primary { background: var(--gold); color: var(--ink); }
 .secondary { background: transparent; color: var(--card); box-shadow: inset 0 0 0 2px var(--card); }
 .link { min-height: 44px; background: none; color: var(--card); font-weight: 500; text-decoration: underline; }
+.links { display: flex; justify-content: center; gap: 28px; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .row :focus-visible { outline-color: var(--table); outline-offset: 0; }
 
