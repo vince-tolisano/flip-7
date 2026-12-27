@@ -4,6 +4,7 @@ import {
 } from './game.js';
 
 const STORAGE_KEY = 'flip7-tracker';
+const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfhp7pLzkAfooZzUGhI9AwoMeQlSGsgYemQzARXz2yswEdbog/viewform';
 // Taglines for certain names (lowercase), shown when the player has no win streak.
 const TAGLINES = [
   { names: ['vince', 'chenz', 'chenzo'], emoji: '🐐', text: 'Devilishly handsome' },
@@ -159,7 +160,12 @@ function setupScreen() {
           h('button', { type: 'submit', class: 'small' }, 'Add')
         ),
     ui.error && h('p', { class: 'error', role: 'alert' }, ui.error),
-    h('footer', {}, button('Start game', 'primary', onStart, state.players.length < MIN_PLAYERS ? { disabled: '' } : {})),
+    h('footer', {},
+      button('Start game', 'primary', onStart, state.players.length < MIN_PLAYERS ? { disabled: '' } : {}),
+      h('div', { class: 'links' },
+        button('Add feedback', 'link', () => window.open(FEEDBACK_URL, '_blank', 'noopener'))
+      )
+    ),
   ];
 }
 
